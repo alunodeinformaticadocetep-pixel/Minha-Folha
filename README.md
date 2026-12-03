@@ -59,8 +59,4 @@ No Google Cloud > OAuth Client:
 ## Arquivos
 - `index.html` = app completo (só esse arquivo já funciona)
 - `README.md` = este arquivo
-
-
-## Seu link
-- Repositório: https://github.com/alunodeinformaticadocetep-pixel/Minha-Folha
-- Site (depois de ligar Pages): https://alunodeinformaticadocetep-pixel.github.io/Minha-Folha/
+  
