@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Folha — suas ideias em ordem</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',sans-serif;background:#eeeae0;color:#1c1a17;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+:root{--gold:#a58650;--gold2:#c5aa79;--gold-dark:#80643d;--paper:#fbf9f3;--line:#ded7c8}
+.dark{background:#0a0a0a!important;color:#f5f2ea!important}.dark .card{background:#171819!important;border-color:#383633!important;color:#f5f2ea!important}
+.top{position:sticky;top:0;z-index:10;background:rgba(238,234,224,.92);backdrop-filter:blur(12px);border-bottom:1px solid #e5dfd2;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;letter-spacing:-.5px}.logo span{color:var(--gold-dark)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px;display:grid;grid-template-columns:280px 1fr;gap:18px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.sidebar{order:2}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(80,60,20,.06)}
+/* PERFIL SÓ DOURADO SEM MOLDURA */
+.folha-profile-card{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#fbf9f3;border:1px solid #ded7c8;width:100%}
+.profile-avatar{width:40px;height:40px;min-width:40px;min-height:40px;aspect-ratio:1/1;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;background:#80643d;color:#fffdf7;border:2px solid #c5aa79;box-shadow:0 0 0 2px #eee7d8,0 2px 6px rgba(128,100,61,.25)}
+.dark .folha-profile-card{background:#171819;border-color:#383633}.dark .profile-avatar{background:#b2945f;color:#15130f;border-color:#ddc28e;box-shadow:0 0 0 2px #302b22}
+.profile-details{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.profile-details strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-details span{font-size:11px;color:#777266;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-logout{flex-shrink:0;padding:6px 10px;border-radius:8px;background:transparent;border:1px solid #d7c9ad;color:#80643d;font-size:12px}.dark .profile-logout{border-color:#66563c;color:#d3b57d}
+.nav{display:flex;flex-direction:column;gap:6px;margin-top:14px}.nav button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;font-weight:600}.nav button.active{background:#efe8d8;color:#80643d}.dark .nav button.active{background:#2a261e}
+h2{font-family:'Playfair Display',serif;margin:4px 0 4px;font-size:26px} .sub{color:#777266;font-size:13px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}.stat{background:#fffdf8;border:1px solid #e9e2d1;border-radius:14px;padding:12px;text-align:center}.dark .stat{background:#1c1b19;border-color:#333}.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:#777266}
+.list-item{display:flex;gap:10px;align-items:center;background:#fffdf8;border:1px solid #e9e2d1;border-radius:14px;padding:12px;margin-bottom:10px;transform:translateZ(0);will-change:transform;transition:transform 180ms cubic-bezier(.2,.9,.25,1.2),box-shadow 180ms ease}
+.dark .list-item{background:#1c1b19;border-color:#333}.drag{cursor:grab;font-size:18px;opacity:.6;touch-action:none}.drag:active{cursor:grabbing}
+.dragging{will-change:transform;transform:translate3d(0,0,0) scale(1.03)!important;transition:transform 160ms cubic-bezier(.2,.9,.25,1.2)!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important;z-index:5}
+input[type=text],textarea{width:100%;padding:10px 12px;border:1px solid #e5dfd2;border-radius:10px;background:#fffdf8;outline:none}.dark input,.dark textarea{background:#1c1b19;border-color:#333;color:#fff}
+.btn{background:#80643d;color:#fffdf7;border:0;padding:10px 16px;border-radius:999px;font-weight:700}.btn-ghost{background:transparent;border:1px solid #d7c9ad;color:#80643d;padding:8px 14px;border-radius:999px;font-weight:600}
+.ia-btn{display:flex;align-items:center;gap:6px;background:#111;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700}.dark .ia-btn{background:#fff;color:#111}
+.chip{display:inline-block;padding:6px 10px;border-radius:999px;background:#efe8d8;font-size:12px;font-weight:600;margin:4px 4px 0 0;cursor:pointer;border:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+.note{background:#fffdf8;border:1px solid #e9e2d1;border-radius:14px;padding:12px;margin-bottom:10px}.dark .note{background:#1c1b19;border-color:#333}
+.habit{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fbf9f3;border-top:1px solid #e5dfd2;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;justify-content:space-around}@media(max-width:860px){.bottombar{display:flex}}.dark .bottombar{background:#171819;border-color:#333}
+.ripple{position:fixed;border-radius:50%;pointer-events:none;border:1.5px solid rgba(165,134,80,.55);transform:translate(-50%,-50%) scale(.2);animation:rip .6s ease-out forwards;z-index:9999}@keyframes rip{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">Folha<span> •</span></div><div style="display:flex;gap:8px;align-items:center"><button class="ia-btn" onclick="ia()">✦ IA</button><button class="btn-ghost" onclick="toggleTheme()">Tema</button></div></div>
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="card">
+      <div class="folha-profile-card"><div class="profile-avatar">G</div><div class="profile-details"><strong>Meu perfil</strong><span>Organizando minha rotina...</span></div><button class="profile-logout" onclick="logout()">Sair</button></div>
+      <div class="nav">
+        <button class="active" onclick="show('inicio',this)">🏠 Início</button>
+        <button onclick="show('listas',this)">📋 Minhas Listas</button>
+        <button onclick="show('notas',this)">📝 Notas</button>
+        <button onclick="show('espaco',this)">✨ Meu Espaço</button>
+        <button onclick="show('feitos',this)">✅ Feitos</button>
+      </div>
+      <p style="font-size:11px;color:#888;margin:14px 0 0">Atelier Editorial Luxury • Ivory & Gold / Black & Gold<br>Perfil só dourado, sem moldura</p>
+    </div>
+    <div class="card" style="margin-top:12px"><b>Meu Espaço — rápido</b><p class="sub">Timer, hábitos e rotina</p><div style="display:flex;gap:8px"><input id="timerMin" type="text" value="25" style="width:70px;text-align:center"><button class="btn" onclick="startTimer()">Começar timer</button></div><p id="timerOut" style="font-size:22px;font-weight:700;margin:10px 0 0">25:00</p></div>
+  </aside>
+  <main>
+    <section id="sec-inicio">
+      <div class="card"><h2>Suas ideias em ordem</h2><p class="sub">Listas, notas e rotina num lugar só. Arraste com ⠿ para reordenar — fluido e rápido.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newList" type="text" placeholder="Nova lista... ex: Compras da semana" style="flex:1;min-width:180px"><button class="btn" onclick="addList()">+ Criar</button><button class="btn-ghost" onclick="ia()">✦ IA criar lista</button></div>
+        <div class="stats"><div class="stat"><b id="cLists">0</b><span>listas criadas</span></div><div class="stat"><b id="cTasks">0</b><span>tarefas feitas</span></div><div class="stat"><b id="cNotes">0</b><span>notas</span></div></div>
+        <div><button class="chip" onclick="quick('Lista de compras')">🛒 Lista de compras</button><button class="chip" onclick="quick('Rotina da manhã')">🌅 Rotina da manhã</button><button class="chip" onclick="quick('Estudos')">📚 Estudos</button><button class="chip" onclick="quick('Relatório da semana')">📊 Relatório</button></div>
+      </div>
+      <div id="lists" style="margin-top:14px"></div>
+    </section>
+    <section id="sec-listas" style="display:none"><div class="card"><h2>Minhas Listas</h2><p class="sub">Arraste para reordenar. Toque no item para concluir.</p><div id="lists2"></div></div></section>
+    <section id="sec-notas" style="display:none"><div class="card"><h2>Notas</h2><p class="sub">Vários blocos salvos, com título, busca e fixar.</p><input id="noteSearch" type="text" placeholder="Buscar nas notas..." oninput="renderNotes()"><div style="display:flex;gap:8px;margin-top:10px"><input id="noteTitle" type="text" placeholder="Título da nota"><button class="btn" onclick="addNote()">+ Nova nota</button></div><div id="notes" style="margin-top:12px"></div></div></section>
+    <section id="sec-espaco" style="display:none"><div class="card"><h2>Meu Espaço</h2><p class="sub">Calendário, agenda, timer, hábitos, rotinas e tarefas.</p><div class="grid2"><div class="card"><b>📅 Hoje</b><p id="today"></p><input type="text" id="agenda" placeholder="O que tem hoje?"><button class="btn" onclick="addAgenda()" style="margin-top:8px">Adicionar na agenda</button><ul id="agendaList"></ul></div><div class="card"><b>🔥 Hábitos</b><div id="habits"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="habitName" type="text" placeholder="Novo hábito"><button class="btn" onclick="addHabit()">+</button></div></div></div><div class="card" style="margin-top:12px"><b>⏱️ Timer</b><p>Escolha o tempo e foque.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" onclick="setTimer(15)">15 min</button><button class="chip" onclick="setTimer(25)">25 min</button><button class="chip" onclick="setTimer(50)">50 min</button></div></div></div></section>
+    <section id="sec-feitos" style="display:none"><div class="card"><h2>Feitos ✅</h2><p class="sub">Tudo que você já concluiu.</p><div id="done"></div></div></section>
+  </main>
+</div>
+<div class="bottombar"><button class="btn-ghost" onclick="show('inicio',null)">Início</button><button class="btn-ghost" onclick="show('listas',null)">Listas</button><button class="btn" onclick="ia()">✦ IA</button><button class="btn-ghost" onclick="show('espaco',null)">Espaço</button><button class="btn-ghost" onclick="show('notas',null)">Notas</button></div>
+<script>
+let lists=JSON.parse(localStorage.getItem('folha_lists')||'[{"title":"Compras da semana","items":[{"t":"Arroz","done":false},{"t":"Feijão","done":false},{"t":"Café","done":true}]}]');
+let notes=JSON.parse(localStorage.getItem('folha_notes')||'[{"title":"Ideias","text":"Folha + Andar Zero"}]');
+let habits=JSON.parse(localStorage.getItem('folha_habits')||'[{"name":"Beber água","done":false},{"name":"Estudar 30 min","done":false}]');
+let agenda=JSON.parse(localStorage.getItem('folha_agenda')||'[]');
+let timerInt=null, timerSec=25*60;
+document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+function save(){localStorage.setItem('folha_lists',JSON.stringify(lists));localStorage.setItem('folha_notes',JSON.stringify(notes));localStorage.setItem('folha_habits',JSON.stringify(habits));localStorage.setItem('folha_agenda',JSON.stringify(agenda));}
+function render(){let h='';lists.forEach((l,li)=>{let items=l.items.map((it,ii)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><input type="checkbox" ${it.done?'checked':''} onchange="toggleItem(${li},${ii})"><span style="${it.done?'text-decoration:line-through;opacity:.6':''}">${it.t}</span><button onclick="delItem(${li},${ii})" style="margin-left:auto;border:0;background:none">✕</button></div>`).join('');h+=`<div class="list-item" draggable="true" data-idx="${li}"><span class="drag">⠿</span><div style="flex:1"><b>${l.title}</b><div>${items}<div style="display:flex;gap:6px;margin-top:8px"><input id="ni-${li}" type="text" placeholder="Novo item..."><button class="btn" onclick="addItem(${li})">+</button></div></div></div><button onclick="delList(${li})" style="border:0;background:none">🗑️</button></div>`});document.getElementById('lists').innerHTML=h;document.getElementById('lists2').innerHTML=h||'<p>Nenhuma lista ainda.</p>';document.getElementById('cLists').textContent=lists.length;let doneCount=lists.reduce((a,l)=>a+l.items.filter(i=>i.done).length,0);document.getElementById('cTasks').textContent=doneCount;document.getElementById('cNotes').textContent=notes.length;document.getElementById('done').innerHTML=lists.flatMap(l=>l.items.filter(i=>i.done).map(i=>`<div>✅ ${i.t} <small>— ${l.title}</small></div>`)).join('')||'<p>Nada concluído ainda.</p>';renderNotes();renderHabits();renderAgenda();enableDrag();}
+function enableDrag(){document.querySelectorAll('.list-item').forEach(el=>{el.addEventListener('dragstart',e=>{el.classList.add('dragging');e.dataTransfer.setData('text/plain',el.dataset.idx)});el.addEventListener('dragend',()=>el.classList.remove('dragging'));el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();let from=+e.dataTransfer.getData('text/plain'),to=+el.dataset.idx;let m=lists.splice(from,1)[0];lists.splice(to,0,m);save();render();})})}
+function addList(){let v=document.getElementById('newList').value.trim();if(!v)return;lists.unshift({title:v,items:[]});document.getElementById('newList').value='';save();render();}
+function quick(t){document.getElementById('newList').value=t;addList();}
+function delList(i){lists.splice(i,1);save();render();}
+function addItem(li){let inp=document.getElementById('ni-'+li);let v=inp.value.trim();if(!v)return;lists[li].items.push({t:v,done:false});save();render();}
+function toggleItem(li,ii){lists[li].items[ii].done=!lists[li].items[ii].done;save();render();}
+function delItem(li,ii){lists[li].items.splice(ii,1);save();render();}
+function renderNotes(){let q=(document.getElementById('noteSearch')?.value||'').toLowerCase();let h='';notes.forEach((n,i)=>{if(q&&!(n.title+n.text).toLowerCase().includes(q))return;h+=`<div class="note"><b>${n.title}</b><textarea oninput="notes[${i}].text=this.value;save()" rows="2">${n.text}</textarea><button class="btn-ghost" onclick="delNote(${i})" style="margin-top:6px">Excluir</button></div>`});document.getElementById('notes').innerHTML=h||'<p>Nenhuma nota.</p>';}
+function addNote(){let t=document.getElementById('noteTitle').value.trim()||'Nova nota';notes.unshift({title:t,text:''});document.getElementById('noteTitle').value='';save();render();}
+function delNote(i){notes.splice(i,1);save();render();}
+function renderHabits(){document.getElementById('habits').innerHTML=habits.map((h,i)=>`<div class="habit"><span>${h.done?'✅ ':''}${h.name}</span><button class="btn-ghost" onclick="habits[${i}].done=!habits[${i}].done;save();render()">${h.done?'Desfazer':'Feito'}</button></div>`).join('')}
+function addHabit(){let v=document.getElementById('habitName').value.trim();if(!v)return;habits.push({name:v,done:false});document.getElementById('habitName').value='';save();render();}
+function renderAgenda(){document.getElementById('agendaList').innerHTML=agenda.map((a,i)=>`<li>${a} <button onclick="agenda.splice(${i},1);save();render()" style="border:0;background:none">✕</button></li>`).join('')}
+function addAgenda(){let v=document.getElementById('agenda').value.trim();if(!v)return;agenda.push(v);document.getElementById('agenda').value='';save();render();}
+function show(id,btn){['inicio','listas','notas','espaco','feitos'].forEach(s=>document.getElementById('sec-'+s).style.display=s===id?'block':'none');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function toggleTheme(){document.body.classList.toggle('dark')}
+function ia(){let p=prompt('✦ IA — O que você quer criar? Ex: Lista de compras, Relatório da semana');if(!p)return;let t=p.toLowerCase().includes('relat')?'Relatório da semana':'Lista: '+p;lists.unshift({title:t,items:[{t:'Item 1',done:false},{t:'Item 2',done:false}]});save();render();alert('Prontinho! Criei: '+t);}
+function logout(){localStorage.clear();location.reload();}
+function setTimer(m){timerSec=m*60;document.getElementById('timerMin').value=m;updTimer();}
+function updTimer(){let mm=String(Math.floor(timerSec/60)).padStart(2,'0'),ss=String(timerSec%60).padStart(2,'0');document.getElementById('timerOut').textContent=mm+':'+ss;}
+function startTimer(){clearInterval(timerInt);let m=parseInt(document.getElementById('timerMin').value)||25;timerSec=m*60;timerInt=setInterval(()=>{timerSec--;updTimer();if(timerSec<=0){clearInterval(timerInt);alert('Tempo acabou! 🎉')}},1000);}
+document.addEventListener('click',e=>{let r=document.createElement('div');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.style.width='44px';r.style.height='44px';document.body.appendChild(r);setTimeout(()=>r.remove(),650);});
+render();updTimer();
+</script>
+</body>
+</html>
